@@ -1,0 +1,35 @@
+
+name: Build Windows EXE
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-msvc
+
+      - name: Build Windows EXE
+        shell: pwsh
+        run: |
+          $env:RUSTFLAGS = "-C target-feature=+crt-static"
+          cargo build --release --target x86_64-pc-windows-msvc
+
+      - name: Upload EXE
+        uses: actions/upload-artifact@v4
+        with:
+          name: FFM-Rust-Windows-x64
+          path: target/x86_64-pc-windows-msvc/release/ffm-rust-core.exe
+          if-no-files-found: error
+          retention-days: 30
