@@ -15,6 +15,9 @@ rfd = "0.15"
 anyhow = "1"
 chrono = { version = "0.4", features = ["clock"] }
 
+[target.'cfg(windows)'.dependencies]
+winreg = "0.52"
+
 [profile.release]
 opt-level = "z"
 lto = true
