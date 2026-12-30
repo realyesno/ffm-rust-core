@@ -177,7 +177,10 @@ pub fn resolve_target(
                 LauncherKind::Voidstrap,
                 LauncherKind::Roblox,
             ] {
-                if let Some(inst) = installs.iter().find(|i| i.kind == pref && i.is_found()) {
+                if let Some(inst) = installs
+                    .iter()
+                    .find(|i| i.kind == pref && i.exe_path.is_some())
+                {
                     return (
                         inst.exe_path.clone(),
                         inst.settings_dirs.clone(),
@@ -293,10 +296,30 @@ pub fn open_folder(path: &Path) -> Result<()> {
     }
 }
 
+#[cfg(target_os = "windows")]
+fn pin_production_channel() -> Result<()> {
+    use winreg::{enums::HKEY_CURRENT_USER, RegKey};
+
+    let (key, _) = RegKey::predef(HKEY_CURRENT_USER)
+        .create_subkey(r"SOFTWARE\ROBLOX Corporation\Environments\RobloxPlayer\Channel")?;
+    key.set_value("www.roblox.com", &"")?;
+    Ok(())
+}
+
 fn spawn_detached(exe: &Path) -> Result<()> {
     let mut cmd = Command::new(exe);
     if let Some(parent) = exe.parent() {
         cmd.current_dir(parent);
+    }
+    if exe
+        .file_name()
+        .map_or(false, |n| n.eq_ignore_ascii_case("RobloxPlayerBeta.exe"))
+    {
+        // A failed channel pin must not block the launch.
+        #[cfg(target_os = "windows")]
+        let _ = pin_production_channel();
+        // Without an argument the player exits immediately.
+        cmd.arg("-app");
     }
     #[cfg(target_os = "windows")]
     {
