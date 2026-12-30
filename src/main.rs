@@ -175,6 +175,7 @@ impl eframe::App for FfmApp {
                     });
                     ui.add_space(10.0);
                     let mut delete: Option<usize> = None;
+                    let mut load: Option<usize> = None;
                     for (i, preset) in self.store.presets.iter().enumerate() {
                         egui::Frame::group(ui.style()).fill(PANEL).rounding(9.0).inner_margin(12.0).show(ui, |ui| {
                             ui.horizontal(|ui| {
@@ -185,11 +186,18 @@ impl eframe::App for FfmApp {
                                 });
                                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                                     if ui.small_button("Delete").clicked() { delete = Some(i); }
-                                    if ui.button("Load").clicked() { self.store.flags = preset.flags.clone(); self.store.save_flags(); self.status = format!("Loaded preset: {}", preset.name); }
+                                    if ui.button("Load").clicked() { load = Some(i); }
                                 });
                             });
                         });
                         ui.add_space(5.0);
+                    }
+                    if let Some(i) = load {
+                        let flags = self.store.presets[i].flags.clone();
+                        let name = self.store.presets[i].name.clone();
+                        self.store.flags = flags;
+                        self.store.save_flags();
+                        self.status = format!("Loaded preset: {}", name);
                     }
                     if let Some(i) = delete { self.store.presets.remove(i); self.store.save_presets(); self.status = "Preset deleted".into(); }
                 }
