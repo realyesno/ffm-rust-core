@@ -130,7 +130,7 @@ impl eframe::App for FfmApp {
                     ui.horizontal(|ui| {
                         ui.add(egui::TextEdit::singleline(&mut self.search).hint_text("Search flags...").desired_width(260.0));
                         if ui.button("Import").clicked() { self.import_flags(); }
-                        if ui.button("Export JSON").fill(ACCENT).clicked() { self.export_flags(); }
+                        if ui.button("Export JSON").clicked() { self.export_flags(); }
                         if ui.button("Save").clicked() { self.store.save_flags(); self.status = "Saved".into(); }
                     });
                     ui.add_space(8.0);
