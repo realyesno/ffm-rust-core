@@ -1,7 +1,8 @@
 [package]
 name = "ffm-rust-core"
-version = "0.1.0"
+version = "4.3.3-rs1"
 edition = "2021"
+description = "Lightweight native Rust + egui FastFlag Manager with embedded catalog, presets, history, themes, and bootstrapper launcher"
 
 [dependencies]
 eframe = { version = "0.29", default-features = true, features = ["default_fonts", "glow"] }
